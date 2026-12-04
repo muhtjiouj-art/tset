@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة ربط الواتساب وتوليد الـ API</title>
+  <title>ربط الشكاوى بالواتساب (QR مباشر)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -13,11 +13,14 @@
       --bg-page: #f4f6f9;
       --bg-white: #ffffff;
       --text-main: #2d3436;
+      --text-muted: #636e72;
       --border: #e5e7eb;
       --brand: #14b886;
+      --brand-dark: #0f966c;
+      --danger-bg: #f9d6dc;
+      --danger-border: #eeb4be;
       --red: #e53935;
       --green: #4caf50;
-      --orange: #ff6b2c;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -32,17 +35,26 @@
 
     .navbar {
       background: var(--bg-white);
-      min-height: 60px;
-      padding: 10px 24px;
+      height: 60px;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
 
-    .brand { color: var(--brand); font-weight: 700; font-size: 20px; text-decoration: none; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 20px;
+      text-decoration: none;
+    }
 
     .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -57,9 +69,11 @@
       border-radius: 6px;
       cursor: pointer;
     }
+
     .nav-tab.active { background: var(--brand); color: #fff; }
 
-    .container { max-width: 1050px; margin: 26px auto; padding: 0 18px; }
+    .container { max-width: 1050px; margin: 28px auto; padding: 0 18px; }
+
     .section { display: none; }
     .section.active { display: block; }
 
@@ -67,40 +81,31 @@
       background: var(--bg-white);
       border: 1px solid var(--border);
       border-radius: 8px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
       overflow: hidden;
+      margin-bottom: 22px;
     }
 
     .card-header {
-      padding: 15px 20px;
+      padding: 16px 22px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
     }
-    .card-header h2 { font-size: 17px; }
-    .card-body { padding: 20px; }
 
-    .qr-box { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
-    .qr-frame {
-      width: 230px;
-      height: 230px;
-      border: 2px dashed #cbd5e1;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f8fafc;
-      text-align: center;
-      padding: 12px;
+    .card-header h2 { font-size: 17px; font-weight: 700; }
+    .card-body { padding: 22px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
     }
-    .qr-frame img { width: 100%; height: 100%; object-fit: contain; }
 
-    .form-group { margin-bottom: 15px; }
+    .form-group { margin-bottom: 16px; }
     .form-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+
     .form-control {
       width: 100%;
       padding: 10px 12px;
@@ -109,54 +114,98 @@
       font-family: inherit;
       font-size: 14px;
     }
-    textarea.form-control { min-height: 105px; }
-
-    .input-copy { display: flex; gap: 8px; }
-    .input-copy input { direction: ltr; text-align: left; background: #f8fafc; font-family: monospace; }
+    .form-control:focus { outline: none; border-color: var(--brand); }
+    textarea.form-control { min-height: 110px; resize: vertical; }
 
     .btn {
       border: none;
       border-radius: 6px;
-      padding: 9px 16px;
+      padding: 10px 18px;
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       color: #fff;
       cursor: pointer;
-      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
+
     .btn-green { background: var(--green); }
-    .btn-brand { background: var(--brand); }
-    .btn-orange { background: var(--orange); }
+    .btn-green:hover { background: #43a047; }
     .btn-red { background: var(--red); }
 
-    .code-block {
-      background: #1e293b;
-      color: #e2e8f0;
-      padding: 14px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 13px;
-      direction: ltr;
-      text-align: left;
-      overflow-x: auto;
-      white-space: pre;
-      line-height: 1.6;
-      margin-top: 8px;
+    /* صندوق الـ QR */
+    .qr-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 28px;
     }
 
-    .badge { padding: 4px 10px; border-radius: 4px; color: #fff; font-size: 12px; font-weight: 700; }
+    .qr-frame {
+      width: 240px;
+      height: 240px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      text-align: center;
+      padding: 14px;
+      flex-shrink: 0;
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .qr-steps { flex: 1; min-width: 260px; }
+    .qr-steps h3 { margin-bottom: 12px; font-size: 17px; }
+    .qr-steps ol { padding-right: 20px; line-height: 2; color: #374151; font-size: 14.5px; }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .alert-success { background: #e6f9f2; color: #0e7c58; border: 1px solid #b5ebd7; }
+    .alert-danger { background: var(--danger-bg); color: #7f1d1d; border: 1px solid var(--danger-border); }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
     .badge-green { background: #2e7d32; }
     .badge-red { background: var(--red); }
 
-    .alert { padding: 12px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; margin-bottom: 16px; }
-    .alert-success { background: #e6f9f2; color: #0e7c58; border: 1px solid #b5ebd7; }
-    .alert-danger { background: #f9d6dc; color: #7f1d1d; border: 1px solid #eeb4be; }
+    table { width: 100%; border-collapse: collapse; text-align: right; }
+    thead th { background: #f8f9fa; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    tbody td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 14px; }
 
     .toast {
-      position: fixed; bottom: 20px; left: 20px;
-      background: #222; color: #fff; padding: 11px 18px;
-      border-radius: 6px; font-size: 14px; opacity: 0; pointer-events: none; transition: 0.3s;
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #222;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.3s;
+      z-index: 500;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -164,121 +213,119 @@
 <body>
 
   <header class="navbar">
-    <a href="#" class="brand">⚡ بوابة الواتساب API</a>
+    <a href="#" class="brand">📲 نظام الشكاوى - واتساب مباشر</a>
     <div class="nav-tabs">
-      <button class="nav-tab active" data-tab="qr">📷 1. مسح الـ QR</button>
-      <button class="nav-tab" data-tab="api">🔑 2. بيانات الـ API والربط</button>
-      <button class="nav-tab" data-tab="complaint">📝 3. تجربة نموذج شكوى</button>
+      <button class="nav-tab active" data-tab="qr">📷 مسح QR والربط</button>
+      <button class="nav-tab" data-tab="complaint">📝 نموذج الشكوى</button>
+      <button class="nav-tab" data-tab="logs">📋 السجل (<span id="logsCount">0</span>)</button>
     </div>
   </header>
 
   <main class="container">
-    <div id="statusAlert"></div>
 
-    <!-- 1. مسح QR -->
+    <!-- تبويب مسح QR -->
     <section id="tab-qr" class="section active">
+      <div id="serverStatusAlert"></div>
+
       <div class="card">
         <div class="card-header">
-          <h2>ربط هاتفك بالمسح المباشر</h2>
+          <h2>ربط الواتساب عبر مسح كود QR</h2>
           <span id="connBadge" class="badge badge-red">غير متصل</span>
         </div>
         <div class="card-body">
           <div class="qr-box">
-            <div class="qr-frame" id="qrFrame">جاري تحميل الـ QR...</div>
-            <div style="flex:1; min-width:250px;">
-              <h3 style="margin-bottom:10px;">خطوات الربط:</h3>
-              <ol style="padding-right:20px; line-height:2; font-size:14.5px;">
-                <li>افتح واتساب على هاتفك &larr; <b>الأجهزة المرتبطة</b> &larr; <b>ربط جهاز</b>.</li>
-                <li>امسح الكود الظاهر هنا.</li>
-                <li>بعد الاتصال مباشرة، افتح تبويب <b>"بيانات الـ API والربط"</b> لتحصل على رابط الـ API والتوكن لربطه بأي موقع.</li>
+            <div class="qr-frame" id="qrFrame">
+              <span style="color:#64748b; font-size:13.5px;">جاري الاتصال بالسيرفر المحلي...</span>
+            </div>
+
+            <div class="qr-steps">
+              <h3>خطوات الربط السريع من هاتفك:</h3>
+              <ol>
+                <li>افتح تطبيق <strong>واتساب</strong> على هاتفك.</li>
+                <li>اضغط على <strong>القائمة (⋮)</strong> أو <strong>الإعدادات</strong> ثم اختر <strong>الأجهزة المرتبطة</strong>.</li>
+                <li>اضغط على <strong>ربط جهاز</strong> ووجّه الكاميرا نحو الكود الظاهر هنا.</li>
               </ol>
-              <button class="btn btn-red" id="logoutBtn" style="display:none; margin-top:12px;" onclick="logoutWa()">تسجيل الخروج من الجهاز</button>
+
+              <div class="form-group" style="margin-top:16px;">
+                <label>رقم الواتساب الذي سيستقبل الشكاوى (بالكود الدولي):</label>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <input type="text" id="receiverPhone" class="form-control" style="max-width:260px;" placeholder="مثال: 201000000000" />
+                  <button class="btn btn-green" onclick="savePhone()">حفظ الرقم</button>
+                  <button class="btn btn-red" id="logoutBtn" style="display:none;" onclick="logoutWa()">تسجيل الخروج</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. بيانات الـ API -->
-    <section id="tab-api" class="section">
-      <div class="card">
-        <div class="card-header">
-          <h2>بيانات الـ API الخاصة بجهازك</h2>
-          <button class="btn btn-orange" onclick="regenToken()">🔄 تجديد الـ Token</button>
-        </div>
-        <div class="card-body">
-          <div class="form-group">
-            <label>رابط الـ API (Endpoint URL):</label>
-            <div class="input-copy">
-              <input type="text" id="apiUrlInput" class="form-control" readonly />
-              <button class="btn btn-brand" onclick="copyField('apiUrlInput')">نسخ</button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>معرّف الجهاز (Instance ID):</label>
-            <div class="input-copy">
-              <input type="text" id="instanceIdInput" class="form-control" readonly />
-              <button class="btn btn-brand" onclick="copyField('instanceIdInput')">نسخ</button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>مفتاح الأمان (API Token):</label>
-            <div class="input-copy">
-              <input type="text" id="apiTokenInput" class="form-control" readonly />
-              <button class="btn btn-brand" onclick="copyField('apiTokenInput')">نسخ</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2>كود الربط الجاهز (ضعه في أي موقع عندك لإرسال الشكاوى للواتساب)</h2>
-          <button class="btn btn-green" onclick="copyCode('jsCodeBlock')">نسخ كود JavaScript</button>
-        </div>
-        <div class="card-body">
-          <div class="code-block" id="jsCodeBlock"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. تجربة نموذج شكوى -->
+    <!-- تبويب نموذج الشكوى -->
     <section id="tab-complaint" class="section">
       <div class="card">
         <div class="card-header">
-          <h2>تجربة إرسال شكوى عبر الـ API المولّد</h2>
+          <h2>إرسال شكوى (تصل للواتساب المربوط تلقائياً)</h2>
         </div>
         <div class="card-body">
           <form id="complaintForm">
-            <div class="form-group">
-              <label>رقم الواتساب المستلم (بكود الدولة بدون +):</label>
-              <input type="text" id="targetPhone" class="form-control" value="201122884885" required />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>اسم العميل *</label>
+                <input type="text" id="cName" class="form-control" placeholder="أحمد محمد" required />
+              </div>
+              <div class="form-group">
+                <label>رقم الهاتف *</label>
+                <input type="tel" id="cPhone" class="form-control" placeholder="01012345678" required />
+              </div>
             </div>
+
             <div class="form-group">
-              <label>اسم صاحب الشكوى:</label>
-              <input type="text" id="cName" class="form-control" placeholder="أحمد محمد" required />
+              <label>تفاصيل الشكوى *</label>
+              <textarea id="cMessage" class="form-control" placeholder="اكتب الشكوى هنا..." required></textarea>
             </div>
-            <div class="form-group">
-              <label>تفاصيل الشكوى:</label>
-              <textarea id="cMsg" class="form-control" placeholder="اكتب نص الشكوى هنا..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-green">📲 إرسال عبر الـ API الآن</button>
+
+            <button type="submit" class="btn btn-green" id="sendBtn">📲 إرسال الشكوى للواتساب</button>
           </form>
         </div>
       </div>
     </section>
+
+    <!-- تبويب السجل -->
+    <section id="tab-logs" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2>سجل الشكاوى</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>الاسم</th>
+                <th>الهاتف</th>
+                <th>الشكوى</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <div class="toast" id="toast"></div>
 
   <script>
-const BASE = window.location.origin.startsWith("http")
-  ? window.location.origin
-  : "http://localhost:3000";
-    let apiInfo = { instanceId: "", apiToken: "", status: "init" };
+const API_URL = window.location.origin;
+    let isWaReady = false;
+    let receiverPhone = localStorage.getItem("receiverPhone") || "201000000000";
+    let logs = JSON.parse(localStorage.getItem("wa_qr_logs")) || [];
 
+    document.getElementById("receiverPhone").value = receiverPhone;
+
+    // التبديل بين التبويبات
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
@@ -288,116 +335,111 @@ const BASE = window.location.origin.startsWith("http")
       });
     });
 
+    // فحص حالة الواتساب وكود QR من السيرفر كل ثانيتين
     async function checkStatus() {
       const qrFrame = document.getElementById("qrFrame");
       const badge = document.getElementById("connBadge");
-      const alertBox = document.getElementById("statusAlert");
+      const alertBox = document.getElementById("serverStatusAlert");
       const logoutBtn = document.getElementById("logoutBtn");
 
       try {
-        const res = await fetch(`${BASE}/status`);
+        const res = await fetch(`${API_URL}/status`);
         const data = await res.json();
-        apiInfo = data;
-        updateApiFields();
 
         if (data.status === "ready") {
+          isWaReady = true;
           badge.className = "badge badge-green";
-          badge.textContent = "متصل وجاهز";
-          logoutBtn.style.display = "inline-block";
-          qrFrame.innerHTML = `<div style="color:#0e7c58; font-weight:700;">✅ تم الربط!<br><small dir="ltr">+${data.phone || ""}</small></div>`;
-          alertBox.innerHTML = `<div class="alert alert-success">✅ الجهاز متصل! يمكنك الآن استخدام رابط الـ API في أي موقع.</div>`;
+          badge.textContent = "متصل بنجاح";
+          logoutBtn.style.display = "inline-flex";
+          qrFrame.innerHTML = `<div style="color:#0e7c58; font-weight:700;">✅ تم الربط بنجاح!<br><small dir="ltr">+${data.phone || ""}</small></div>`;
+          alertBox.innerHTML = `<div class="alert alert-success">✅ واتساب متصل الآن! أي شكوى يتم إرسالها ستصل فوراً للرقم +${receiverPhone}</div>`;
         } else if (data.status === "qr" && data.qrDataUrl) {
+          isWaReady = false;
           badge.className = "badge badge-red";
           badge.textContent = "بانتظار المسح";
           logoutBtn.style.display = "none";
-          qrFrame.innerHTML = `<img src="${data.qrDataUrl}" alt="QR" />`;
-          alertBox.innerHTML = `<div class="alert alert-danger">📷 امسح كود الـ QR بهاتفك ليتم تفعيل الـ API.</div>`;
+          qrFrame.innerHTML = `<img src="${data.qrDataUrl}" alt="WhatsApp QR Code" />`;
+          alertBox.innerHTML = `<div class="alert alert-danger">📷 امسح كود الـ QR بهاتفك لإتمام الربط.</div>`;
         } else {
-          qrFrame.innerHTML = "جاري تجهيز كود الـ QR...";
+          isWaReady = false;
+          qrFrame.innerHTML = `<span style="color:#64748b;">جاري تجهيز كود QR من واتساب...</span>`;
+          alertBox.innerHTML = "";
         }
-      } catch {
+      } catch (e) {
+        isWaReady = false;
         badge.className = "badge badge-red";
         badge.textContent = "السيرفر متوقف";
-        qrFrame.innerHTML = "شغّل node server.js أولاً";
-        alertBox.innerHTML = `<div class="alert alert-danger">⚠️ السيرفر متوقف. افتح CMD واكتب <code>node server.js</code></div>`;
+        logoutBtn.style.display = "none";
+        qrFrame.innerHTML = `<span style="color:#b91c1c; font-size:13px;">شغّل ملف <b>server.js</b> لكي يظهر كود QR الحقيقي هنا.</span>`;
+        alertBox.innerHTML = `<div class="alert alert-danger">⚠️ السيرفر المحلي غير شغال. شغّل <code>node server.js</code> ليتم توليد QR واتساب حقيقي.</div>`;
       }
     }
 
-    function updateApiFields() {
-      if (!apiInfo.instanceId) return;
-      const endpoint = `${BASE}/api/${apiInfo.instanceId}/messages/chat`;
-      document.getElementById("apiUrlInput").value = endpoint;
-      document.getElementById("instanceIdInput").value = apiInfo.instanceId;
-      document.getElementById("apiTokenInput").value = apiInfo.apiToken;
-
-      document.getElementById("jsCodeBlock").textContent =
-`fetch("${endpoint}", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    token: "${apiInfo.apiToken}",
-    to: "201122884885", // رقم الواتساب المستلم
-    body: "شكوى جديدة من الموقع: ..."
-  })
-})
-.then(res => res.json())
-.then(data => console.log(data));`;
-    }
-
+    // إرسال الشكوى
     document.getElementById("complaintForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const to = document.getElementById("targetPhone").value.trim();
       const name = document.getElementById("cName").value.trim();
-      const msg = document.getElementById("cMsg").value.trim();
+      const phone = document.getElementById("cPhone").value.trim();
+      const message = document.getElementById("cMessage").value.trim();
 
-      const endpoint = `${BASE}/api/${apiInfo.instanceId}/messages/chat`;
-      try {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            token: apiInfo.apiToken,
-            to,
-            body: `📩 *شكوى جديدة*\n👤 *الاسم:* ${name}\n📝 *التفاصيل:*\n${msg}`,
-          }),
-        });
-        const data = await res.json();
-        if (data.sent === "true") {
-          showToast("✅ تم الإرسال عبر الـ API بنجاح!");
-          document.getElementById("cName").value = "";
-          document.getElementById("cMsg").value = "";
-        } else {
-          showToast("❌ " + (data.error || "حدث خطأ"));
+      const text = `📩 *شكوى جديدة*\n👤 *الاسم:* ${name}\n📞 *الهاتف:* ${phone}\n📝 *التفاصيل:*\n${message}`;
+
+      let statusLabel = "";
+      if (isWaReady) {
+        try {
+          const res = await fetch(`${API_URL}/send-complaint`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ to: receiverPhone, text }),
+          });
+          const result = await res.json();
+          if (result.success) {
+            statusLabel = "تم الإرسال تلقائياً";
+            showToast("✅ وصلت الشكوى على الواتساب بنجاح!");
+          } else {
+            statusLabel = "فشل الإرسال";
+            showToast("خطأ: " + result.error);
+          }
+        } catch {
+          statusLabel = "خطأ في السيرفر";
+          showToast("تعذر الاتصال بالسيرفر");
         }
-      } catch {
-        showToast("❌ تعذر الاتصال بالسيرفر");
+      } else {
+        // خيار احتياطي إذا لم تشغّل السيرفر
+        window.open(`https://wa.me/${receiverPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(text)}`, "_blank");
+        statusLabel = "تم التوجيه لواتساب";
+        showToast("تم فتح واتساب مباشرة (السيرفر غير متصل)");
       }
+
+      logs.unshift({
+        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
+        name,
+        phone,
+        message,
+        statusLabel,
+      });
+      localStorage.setItem("wa_qr_logs", JSON.stringify(logs));
+      renderLogs();
+      document.getElementById("complaintForm").reset();
     });
 
-    async function regenToken() {
-      const res = await fetch(`${BASE}/regenerate-token`, { method: "POST" });
-      const data = await res.json();
-      if (data.success) {
-        apiInfo.apiToken = data.apiToken;
-        updateApiFields();
-        showToast("🔄 تم توليد Token جديد");
-      }
+    function savePhone() {
+      receiverPhone = document.getElementById("receiverPhone").value.trim();
+      localStorage.setItem("receiverPhone", receiverPhone);
+      showToast("تم حفظ رقم استقبال الشكاوى");
     }
 
     async function logoutWa() {
-      await fetch(`${BASE}/logout`, { method: "POST" });
-      showToast("تم تسجيل الخروج");
+      await fetch(`${API_URL}/logout`, { method: "POST" });
+      showToast("تم تسجيل الخروج، سيظهر QR جديد خلال لحظات");
     }
 
-    function copyField(id) {
-      const el = document.getElementById(id);
-      navigator.clipboard.writeText(el.value);
-      showToast("تم النسخ!");
-    }
-
-    function copyCode(id) {
-      navigator.clipboard.writeText(document.getElementById(id).textContent);
-      showToast("تم نسخ كود الربط!");
+    function renderLogs() {
+      document.getElementById("logsCount").textContent = logs.length;
+      const body = document.getElementById("logsBody");
+      body.innerHTML = logs.length
+        ? logs.map(l => `<tr><td>${l.time}</td><td>${l.name}</td><td>${l.phone}</td><td>${l.message}</td><td>${l.statusLabel}</td></tr>`).join("")
+        : `<tr><td colspan="5" style="text-align:center; padding:24px; color:#777;">لا توجد شكاوى بعد.</td></tr>`;
     }
 
     function showToast(msg) {
@@ -407,6 +449,7 @@ const BASE = window.location.origin.startsWith("http")
       setTimeout(() => t.classList.remove("show"), 3000);
     }
 
+    renderLogs();
     checkStatus();
     setInterval(checkStatus, 2500);
   </script>
