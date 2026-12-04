@@ -7,6 +7,8 @@ const QRCode = require("qrcode");
 const { Client, LocalAuth } = require("whatsapp-web.js");
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -31,20 +33,29 @@ let waStatus = "init";
 let qrDataUrl = null;
 let connectedPhone = null;
 
-// البحث تلقائياً عن متصفح Chrome أو Edge
+// البحث عن متصفح Chrome أو Edge على ويندوز أو لينكس
 const browserPaths = [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
   "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
 ];
 const executablePath = browserPaths.find((p) => fs.existsSync(p));
 
 const client = new Client({
   authStrategy: new LocalAuth(),
   puppeteer: {
+    headless: true,
     ...(executablePath ? { executablePath } : {}),
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    args: [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu",
+    ],
   },
 });
 
@@ -59,7 +70,7 @@ client.on("ready", () => {
   qrDataUrl = null;
   connectedPhone = client.info.wid.user;
   console.log("تم ربط الواتساب بنجاح:", connectedPhone);
-  console.log("API URL:", `http://localhost:3000/api/${apiConfig.instanceId}/messages/chat`);
+  console.log(`API URL: /api/${apiConfig.instanceId}/messages/chat`);
   console.log("Token:", apiConfig.apiToken);
 });
 
@@ -67,6 +78,11 @@ client.on("disconnected", () => {
   waStatus = "init";
   connectedPhone = null;
   client.initialize();
+});
+
+// صفحة رئيسية للتأكد أن السيرفر يعمل
+app.get("/", (req, res) => {
+  res.send("WhatsApp API Server is running!");
 });
 
 // حالة الاتصال وبيانات الـ API
@@ -87,7 +103,7 @@ app.post("/regenerate-token", (req, res) => {
   res.json({ success: true, apiToken: apiConfig.apiToken });
 });
 
-// نقطة الـ API الرئيسية لإرسال الرسائل والشكاوى من أي موقع خارجي (بنفس أسلوب UltraMsg)
+// نقطة الـ API الرئيسية لإرسال الرسائل
 app.post("/api/:instanceId/messages/chat", async (req, res) => {
   const { instanceId } = req.params;
   const token = req.body.token || req.query.token || req.headers["x-api-token"];
@@ -123,6 +139,7 @@ app.post("/logout", async (req, res) => {
 });
 
 client.initialize();
-app.listen(3000, () => {
-  console.log("السيرفر يعمل على: http://localhost:3000");
+
+app.listen(PORT, () => {
+  console.log(`السيرفر يعمل على المنفذ: ${PORT}`);
 });
